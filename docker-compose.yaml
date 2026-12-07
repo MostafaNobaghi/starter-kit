@@ -71,6 +71,7 @@ services:
     container_name: "${MARIADB_CONTAINER_NAME}"
     hostname: "${MARIADB_HOSTNAME}"
     restart: always
+    command: --innodb-buffer-pool-size=2G
     environment:
       MYSQL_ROOT_PASSWORD: "${MARIADB_ROOT_PASSWORD}"
       MYSQL_DATABASE: "${MARIADB_DATABASE}"
