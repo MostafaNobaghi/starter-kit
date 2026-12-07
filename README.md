@@ -89,6 +89,21 @@ The generated `app-routes.conf` is gitignored. Defaults can be overridden with e
 vars: `APP_ROUTE_PREFIX=sanjeman APP_DOCKER_NETWORK=app`.
 
 
+### Workspaces
+
+A workspace serves several projects of one checkout under one subdomain.
+A container named `sanjeman_<ws>_<project>` — the first segment starts with `ws` and at least one more segment follows — routes to `http://<ws>.codespacex.ir/<project>`, path preserved.
+Its `starter-kit.routes` labels go into the same server block, so a workspace panel's `/api`, `/sso`, `/v2.0`, ... follow it onto the subdomain.
+For example, `sanjeman_ws1_core` and a labelled `sanjeman_ws1_panel` together serve `ws1.codespacex.ir/core` and `ws1.codespacex.ir/panel`.
+A name like `sanjeman_ws1` with no further segment is not a workspace — it keeps the friendly apex route `/ws1`.
+
+These server blocks are generated into `src/conf.d/workspaces/<ws>.conf` (gitignored, stale files removed on each run) and included by the static `src/conf.d/codespacex-workspaces.conf`.
+The exact `server_name` wins over the `*.codespacex.ir` wildcard, so the workspace owns its subdomain.
+Paths on a workspace subdomain that no project claims return `404`.
+A workspace's `workspace/setup.sh` re-runs `./regen-routes.sh` after bringing its stacks up.
+The generator warns when a routed upstream name resolves to several containers on the network — a compose service name shared by several stacks, which nginx would round-robin between.
+
+
 ### Ports
 
 ```text
